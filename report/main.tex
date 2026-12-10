@@ -1,4 +1,4 @@
-% ============================================================
+﻿% ============================================================
 %  深圳大学实验报告模板（SZU Experiment Report Template）
 %  Project 2 · Iris 分类器可视化
 %  Produced by: Chao Fan and Kewei Ou, AI School of SZU
@@ -31,8 +31,11 @@
 \usetikzlibrary{calc}    % 坐标计算
 \usepackage{verbatim}    % 显示代码块
 \usepackage{float}       % 控制图片浮动位置（[H]参数）
+\usepackage{amsmath}     % \text{} 等数学排版命令
 \usepackage{caption}     % 图注/表注格式
 \captionsetup{font=small,labelsep=quad}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
 \graphicspath{{figs/}}
 
 % ----------------------------
@@ -102,7 +105,7 @@
 （2）把二分类模型 $P(\text{virginica})=0.5$ 的决策边界画进三维特征空间；
 （3）用三维概率体展示同一模型在整个特征空间里的置信度变化；
 （4）自行设计一个扩展，回答一个关于分类器本身的问题。
-判据不是“图画出来了”，而是：两个模型在哪里意见一致、哪里发生重叠、三维平面为什么这样倾斜、概率在空间中如何变化，这些都能从图上读出来。
+判据不是“把图画出来”，而是读者能否只看图就回答：两个模型在哪里一致、哪里重叠、三维平面为什么这样倾斜。
 
 \subsection{数据与输入输出}
 数据是 scikit-learn 自带的 Iris：150 朵，3 个物种各 50 朵。
@@ -137,7 +140,7 @@
   \item[Spot 3] \textbf{状态回放}：把 301 组 $(W,b)$ 依次作用到同一张二维探针网格上，逐帧重画。
 \end{enumerate}
 
-探针是“自选的模型输入”，不是花：全文只有散点才是真实测量，这一点在每个图例里都写明了。
+探针是自选的模型输入而非花：全文只有散点才是真实测量。
 
 \subsection{统一的可视化约定（图怎么读）}
 颜色一物一用，读者不必在四张图之间重新学习图例：
@@ -165,30 +168,28 @@ setosa 蓝 \#0072B2、versicolor 橙 \#E69F00、virginica 绿 \#009E73（Okabe--
 \hline
 \texttt{main.py} & 载入 Iris、分层划分、拟合缩放器与两个分类器、在探针上预测并调度出图（题目提供，未修改） & 调度 6 张图 \\
 \hline
-\texttt{tasks.py} & \texttt{plot\_regions}、\texttt{plot\_probabilities}、\texttt{plot\_boundary\_3d}、\texttt{plot\_probability\_3d} 与扩展钩子 \texttt{draw\_frame} & 图~\ref{fig:log-reg}--\ref{fig:forest-prob} \\
+\texttt{tasks.py} & \texttt{plot\_regions}、\texttt{plot\_probabilities}、\texttt{plot\_boundary\_3d}、\texttt{plot\_probability\_3d} 与扩展钩子 \texttt{draw\_frame} & 图~\ref{fig:regions}--\ref{fig:probs} \\
 \hline
 \texttt{extension.py} & 复用同一划分与网格，读取 301 组保存状态并逐帧重画 & 图~\ref{fig:replay}、\ref{fig:learning} \\
 \hline
-\texttt{data/*} & 题目提供的 301 组 $(W,b)$ 与 301 行准确率 & — \\
-\hline
-\texttt{outputs/*} & 全部生成的 PNG 与 GIF & — \\
+\texttt{data/}、\texttt{outputs/} & 题目提供的 301 组 $(W,b)$ 与 301 行准确率；全部生成的 PNG 与 GIF & — \\
 \hline
 \end{tabular}
 \end{table}
 
 \subsection{四个必需函数的实现要点}
 \begin{enumerate}
-  \item[\texttt{plot\_regions}] \texttt{predict\_proba} $\rightarrow$ \texttt{argmax} $\rightarrow$
+  \item \texttt{plot\_regions}：\texttt{predict\_proba} $\rightarrow$ \texttt{argmax} $\rightarrow$
         \texttt{model.classes\_} $\rightarrow$ \texttt{reshape}；\texttt{contourf} 填区域，
-        \texttt{contour} 在类别切换处画线，\texttt{scatter} 叠 150 朵实测花。
-        落在异色区域的花用黑圈标出并在图例里给出计数——这是“图与事实不一致”的直接证据。
-  \item[\texttt{plot\_probabilities}] 每个物种一块面板，取 \texttt{probabilities[...,k]}，
+        \texttt{contour} 在类别切换处画线，\texttt{scatter} 叠 150 朵实测花；
+        落在异色区域的花用黑圈标出并在图例里计数。
+  \item \texttt{plot\_probabilities}：每个物种一块面板，取 \texttt{probabilities[...,k]}，
         十级等距色阶，统一 $v_{\min}=0$、$v_{\max}=1$，各面板自带色条，
         避免“不同面板不能比深浅”。
-  \item[\texttt{plot\_boundary\_3d}] 由 $s=w_2x_2+w_3x_3+w_4x_4+b=0$ 解出
+  \item \texttt{plot\_boundary\_3d}：由 $s=w_2x_2+w_3x_3+w_4x_4+b=0$ 解出
         $x_4=-(w_2x_2+w_3x_3+b)/w_4$，用 \texttt{plot\_surface} 画曲面；
         超出花瓣宽测量盒的部分置 \texttt{NaN} 裁掉，并把拟合方程与讲义的校验点写在图下。
-  \item[\texttt{plot\_probability\_3d}] 二元模型的 \texttt{classes\_=[1,2]}，
+  \item \texttt{plot\_probability\_3d}：二元模型的 \texttt{classes\_=[1,2]}，
         因此 \texttt{predict\_proba[:,1]} 才是 $P(\text{virginica})$；
         固定 0--1 色标，接近 0.5 的探针用空心方块标出（即决策面在概率场里的位置）。
 \end{enumerate}
@@ -203,14 +204,12 @@ setosa 蓝 \#0072B2、versicolor 橙 \#E69F00、virginica 绿 \#009E73（Okabe--
 
 \subsection{可复现性：环境、参数与运行步骤}
 \begin{itemize}
-  \item \textbf{环境}：Python $\geq$ 3.10；\texttt{numpy}、\texttt{matplotlib}、\texttt{scikit-learn}、
-        \texttt{Pillow}（版本区间见仓库 \texttt{requirements.txt}）。所有图用 \texttt{Agg} 后端离屏渲染。
-  \item \textbf{固定参数}（全部写在 \texttt{main.py}/\texttt{extension.py} 中，未改动）：
-        划分 \texttt{test\_size=0.3}、\texttt{stratify=y}、\texttt{random\_state=42}；
-        网格 \texttt{linspace(.6,7.3,160)}$\times$\texttt{linspace(-.1,2.8,120)}；
-        逻辑回归 \texttt{max\_iter=500}；随机森林 \texttt{n\_estimators=100}、\texttt{random\_state=42}；
-        二元模型 \texttt{max\_iter=1000}，用全部 100 朵；三维探针 $11\times15\times11$；
-        动画每 3 个状态一帧，共 101 帧。
+  \item \textbf{环境}：Python $\geq$ 3.10；numpy、matplotlib、scikit-learn、Pillow
+        （版本区间见 \texttt{requirements.txt}）；全部图用 \texttt{Agg} 后端离屏渲染。
+  \item \textbf{固定参数}（均写在 \texttt{main.py}/\texttt{extension.py} 中，未改动）：
+        训练/验证划分 70/30、分层、种子 42；探针网格在 0.6--7.3 与 $-0.1$--2.8 上取
+        160$\times$120 点；逻辑回归迭代 500 次；随机森林 100 棵树、种子 42；
+        二元模型用全部 100 朵；三维探针 $11\times15\times11$；动画每 3 个状态一帧（共 101 帧）。
   \item \textbf{运行步骤}：
 \end{itemize}
 
@@ -226,23 +225,25 @@ python extension.py           # 2 张扩展图 + 1 个 GIF
 
 \subsection{Task 1：两个分类器的区域与概率}
 \label{sec:task1}
-图~\ref{fig:log-reg} 与图~\ref{fig:forest-reg} 使用同一网格、同一坐标轴与同一批花，
+图~\ref{fig:regions}(a) 与图~\ref{fig:regions}(b) 使用同一网格、同一坐标轴与同一批花，
 差别只来自模型。
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.66\linewidth]{logistic_regions.png}
-  \caption{逻辑回归的预测区域与实测花。填充为预测物种，圆点为实测花（按真实物种着色），
-  黑圈为落在异色区域的 6 朵花；横轴 $x_3$ 花瓣长、纵轴 $x_4$ 花瓣宽，单位 cm。}
-  \label{fig:log-reg}
-\end{figure}
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.66\linewidth]{forest_regions.png}
-  \caption{随机森林（100 棵树）在同一网格、同一坐标轴上的预测区域；
-  只有边界形状与圈数（3 朵）不同。}
-  \label{fig:forest-reg}
+  \begin{minipage}[b]{0.49\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{logistic_regions.png}\\
+    {\small (a) 逻辑回归}
+  \end{minipage}\hfill
+  \begin{minipage}[b]{0.49\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{forest_regions.png}\\
+    {\small (b) 随机森林}
+  \end{minipage}
+  \caption{预测区域与实测花（同一网格、同一坐标轴、同一批花）。填充为预测物种，
+  圆点为实测花（按真实物种着色），黑圈为落在异色区域的花——(a) 6 朵、(b) 3 朵；
+  横轴 $x_3$ 花瓣长、纵轴 $x_4$ 花瓣宽，单位 cm。}
+  \label{fig:regions}
 \end{figure}
 
 逻辑回归用两条直线把平面分开：setosa 与 versicolor 的分界从 $(1.0,2.00)$~cm 进入、
@@ -251,7 +252,7 @@ python extension.py           # 2 张扩展图 + 1 个 GIF
 在 $x_3=6$~cm 处宽约 1.5~cm。三个区域分别占探针面积的 21.0\%、48.4\%、30.6\%。
 
 随机森林的边界全部轴对齐：$x_3\approx2.35$ 与 $x_3\approx4.9$ 两条近竖直的分界被
-$x_4\approx0.68$、1.5、1.7 的水平台阶切成若干段；面积占比更均匀（37.8\%、35.4\%、26.8\%）。
+$x_4\approx0.68$、1.5、1.7 的水平台阶切成若干段，面积占比更均匀（37.8\%、35.4\%、26.8\%）。
 其中两处是\textbf{没有训练花支撑的兜底区域}：右下角（$x_3>4.9$ 且 $x_4<0.68$~cm）被判为 setosa，
 $x_3\approx2.5$~cm 上方 $x_4\approx1.9$~cm 处有一条窄 virginica 竖条。
 同样的空白角落，逻辑回归只是把直线延长过去（判为 versicolor）。两图差异最大的地方，
@@ -259,18 +260,15 @@ $x_3\approx2.5$~cm 上方 $x_4\approx1.9$~cm 处有一条窄 virginica 竖条。
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.96\linewidth]{logistic_probabilities.png}
-  \caption{逻辑回归的三类概率，同一 0--1 色标。梯度平滑（每个面板都有 6000 个以上的不同取值）：
-  左下角 setosa 自信、右下角 versicolor 自信（长而窄的花瓣）、右上角 virginica 自信；虚线为 $P=0.5$。}
-  \label{fig:log-prob}
-\end{figure}
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.96\linewidth]{forest_probabilities.png}
-  \caption{随机森林的三类概率，同一色标。整张网格只有 162 个不同概率值：由叶子投票比例形成的平台
-  被硬跳变隔开，正是图~\ref{fig:forest-reg} 阶梯边界在概率空间的投影。}
-  \label{fig:forest-prob}
+  \includegraphics[width=0.92\linewidth]{logistic_probabilities.png}\\
+  {\small (a) 逻辑回归}\\[-2pt]
+  \includegraphics[width=0.92\linewidth]{forest_probabilities.png}\\
+  {\small (b) 随机森林}
+  \caption{三类概率，两块面板组使用同一 0--1 色标。(a) 梯度平滑，每个面板有 6000 个以上的
+  不同取值：左下角 setosa 自信、右下角 versicolor 自信（长而窄的花瓣）、右上角 virginica 自信；
+  (b) 整张网格只有 162 个不同概率值，平台由叶子投票比例形成、被硬跳变隔开，
+  正是随机森林阶梯边界在概率空间的投影。虚线为 $P=0.5$。}
+  \label{fig:probs}
 \end{figure}
 
 \begin{table}[H]
@@ -297,17 +295,28 @@ $x_4=(15.980+0.607x_2-2.795x_3)/2.437$，
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.60\linewidth]{boundary_3d.png}
-  \caption{$P(\text{virginica})=0.5$ 的决策平面。三根轴分别为萼片宽 $x_2$、花瓣长 $x_3$、
-  花瓣宽 $x_4$（cm）；橙色圆点为 versicolor，绿色三角为 virginica。
-  平面上方预测 virginica、下方预测 versicolor。}
-  \label{fig:boundary3d}
+  \begin{minipage}[b]{0.47\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{boundary_3d.png}\\
+    {\small (a) 决策平面}
+  \end{minipage}\hfill
+  \begin{minipage}[b]{0.47\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{probability_3d.png}\\
+    {\small (b) 概率体}
+  \end{minipage}
+  \caption{同一二元模型的三维视图。三根轴分别为萼片宽 $x_2$、花瓣长 $x_3$、花瓣宽 $x_4$（cm）。
+  (a) $P(\text{virginica})=0.5$ 的决策平面，橙色圆点为 versicolor、绿色三角为 virginica，
+  平面上方预测 virginica、下方 versicolor；(b) 1\,815 个探针上的
+  $q=P(\text{virginica}\mid x_2,x_3,x_4)$，固定 0--1 色标，空心方块标出 $q\approx0.5$ 的探针，
+  白色圆圈与三角是 100 朵实测花（表示数据，不表示概率）。}
+  \label{fig:3d}
 \end{figure}
 
 平面的法向量长度为 3.76，其中 \textbf{74\% 来自花瓣长、65\% 来自花瓣宽、只有 16\% 来自萼片宽}。
 换成斜率：固定 $x_2$，花瓣长每增加 1~cm，边界的花瓣宽下降 1.15~cm；
 固定 $x_3$，萼片宽每增加 1~cm，边界只上升 0.25~cm。花瓣决定分类，萼片宽只是把平面略微倾斜。
-这与图~\ref{fig:log-reg} 的二维结论一致：versicolor 与 virginica 几乎只沿花瓣方向分开。
+这与图~\ref{fig:regions}(a) 的二维结论一致：versicolor 与 virginica 几乎只沿花瓣方向分开。
 
 平面相对测量盒很陡：在 $x_2\times x_3$ 矩形的角上，解出的 $x_4$ 从 $-0.86$ 到 $+4.06$~cm，
 而真实花瓣宽只有 1.0--2.5~cm。因此图中把曲面裁到测量盒以内（左上边缘的缺口），
@@ -317,14 +326,7 @@ $x_4=(15.980+0.607x_2-2.795x_3)/2.437$，
 \subsection{Task 3：三维概率体}
 把同一模型在 $11\times15\times11=1\,815$ 个探针上查询，取
 \texttt{predict\_proba[:,1]} 作为 $q$（\texttt{classes\_=[1,2]}，第 0 列是 versicolor）。
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.60\linewidth]{probability_3d.png}
-  \caption{$q=P(\text{virginica}\mid x_2,x_3,x_4)$ 在 1\,815 个探针上的取值，固定 0--1 色标。
-  空心方块标出 $q\approx0.5$ 的探针；白色圆圈与三角是 100 朵实测花（表示数据，不表示概率）。}
-  \label{fig:prob3d}
-\end{figure}
+结果见图~\ref{fig:3d}(b)。
 
 $q$ 在网格上从 0.0006 变到 0.9997，均值 0.531，53.1\% 的探针更可能是 virginica，
 1.65\% 的探针落在 $|q-0.5|<0.025$ 内。因为 $q=\sigma(s)$ 关于线性分数单调，
@@ -335,7 +337,7 @@ versicolor 圆点在绿蓝一侧、virginica 三角在黄色一侧，两类重�
 \subsection{Task 4：扩展——回放 301 个保存状态}
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.94\linewidth]{extension_replay.png}
+  \includegraphics[width=0.86\linewidth]{extension_replay.png}
   \caption{8 个保存状态在同一张花瓣长 $\times$ 花瓣宽网格上的预测区域。区域在动，花和坐标轴不动；
   标题给出该 epoch 记录的训练/验证准确率。完整过程见 \texttt{extension\_replay.gif}（101 帧）。}
   \label{fig:replay}
@@ -349,7 +351,7 @@ versicolor 圆点在绿蓝一侧、virginica 三角在黄色一侧，两类重�
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.94\linewidth]{extension_learning.png}
+  \includegraphics[width=0.86\linewidth]{extension_learning.png}
   \caption{左：301 个状态记录的训练/验证准确率，标记为图~\ref{fig:replay} 回放的帧。
   右：状态 300 在同一网格上的预测，45 个验证花用空心圈标出，仍然判错的 4 朵被圈出。}
   \label{fig:learning}
@@ -364,13 +366,13 @@ $(4.5,1.7)$、$(5.1,1.5)$、$(5.6,1.4)$~cm 的 virginica 判成 versicolor。
 \section{Discussion（分析与反思）}
 
 \subsection{两个分类器的差别从哪来}
-图~\ref{fig:log-reg} 与图~\ref{fig:forest-reg} 的差别不是“哪个更准”，而是两种假设：
+图~\ref{fig:regions}(a) 与图~\ref{fig:regions}(b) 的差别不是“哪个更准”，而是两种假设：
 线性模型假设类别边界是超平面，森林假设边界是一串轴对齐的矩形切分。
-概率图上这一点更清楚（图~\ref{fig:log-prob}、图~\ref{fig:forest-prob}）：
+概率图上这一点更清楚（图~\ref{fig:probs}(a)、图~\ref{fig:probs}(b)）：
 逻辑回归的 6000 多个不同概率值构成平滑曲面，森林只有 162 个值，形成平台与跳变。
-代价与收益也看得见：森林多判对 2 个验证花，代价是右下角那块没有任何数据支撑的 setosa
-“兜底”区域，以及 $x_3\approx4.9$~cm 处一条只由极少数训练样本撑起来的窄带。
-逻辑回归则相反：不会凭空造出孤立区域，但在没有数据的地方也只是把直线延长。
+代价是可见的：森林多判对 2 个验证花，但右下角那块没有数据支撑的 setosa 兜底区与
+$x_3\approx4.9$~cm 处的窄带，都只由极少数训练样本撑起；逻辑回归不造孤立区域，
+却在空白处只是把直线延长。
 
 \subsection{一处失败案例的解剖}
 两个模型都错在同样的两朵花上：$(5.0,1.7)$~cm（versicolor 判成 virginica）与
@@ -379,12 +381,10 @@ virginica，以及 $(4.8,1.8)$、$(5.0,1.5)$~cm 两朵训练花。
 六处错误都落在 versicolor 与 virginica 边界约半厘米宽的带内（$x_3=4.5$--$5.6$~cm），
 也就是两个物种花瓣尺寸\textbf{真正重叠}的区间。这是重叠误差而不是实现错误：
 任何一条直线都会把带内的花分成两边，选哪边都是在用一部分花换另一部分花。
-图~\ref{fig:log-reg} 里 6 个黑圈与表~\ref{tab:acc} 的 4 个验证错误并不矛盾——
-黑圈覆盖全部 150 朵，其中 2 朵是训练花；这也解释了为什么准确率数字比区域图“好看”。
-
-另外，回放显示\textbf{错误集合并不稳定}：状态 150 只有 2 朵验证花判错
-（$(4.7,1.6)$ 与 $(5.0,1.7)$~cm），而状态 300 的 4 朵里 $(4.7,1.6)$ 变对了、
-$(4.5,1.7)$ 却变错了。真正稳定的是出错的那条带，不是具体的花。
+图~\ref{fig:regions}(a) 的 6 个黑圈与表~\ref{tab:acc} 的 4 个验证错误并不矛盾：黑圈覆盖全部
+150 朵，其中 2 朵是训练花——这也解释了为什么准确率数字比区域图“好看”。
+回放还显示\textbf{错误集合并不稳定}：状态 150 只有 2 朵验证花判错（$(4.7,1.6)$、$(5.0,1.7)$~cm），
+而状态 300 的 4 朵里 $(4.7,1.6)$ 变对了、$(4.5,1.7)$ 却变错了。稳定的是出错的那条带，不是具体的花。
 
 \subsection{局限}
 \begin{itemize}
@@ -392,31 +392,25 @@ $(4.5,1.7)$ 却变错了。真正稳定的是出错的那条带，不是具体�
         41/45 与 43/45 的差距在 45 行验证集上属于噪声，直线与阶梯的几何差别才是硬证据。
   \item 探针是合成输入。21.0\%、48.4\%、30.6\% 这类面积比例描述的是\emph{所选窗口}，不是物种的真实分布。
   \item 三维模型没有做验证。它在全部 100 朵上拟合，97\% 是训练值；
-        图~\ref{fig:boundary3d} 与图~\ref{fig:prob3d} 是对该拟合模型几何的忠实描述，不是泛化证据。
-  \item 回放用的是另一个模型：301 个状态来自独立训练的三类 softmax，与 Task 1 的 scikit-learn
-        模型同特征但不同训练过程，二者结论一致不等于拟合相同。
-  \item 森林的“概率”是投票比例，不是校准概率；0.6 表示六成树投了票，不表示 60\% 的花属于该类。
+        图~\ref{fig:3d}(a) 与图~\ref{fig:3d}(b) 是对该拟合模型几何的忠实描述，不是泛化证据。
+  \item 回放与森林概率各有口径：301 个状态来自独立训练的三类 softmax，与 Task 1 的模型
+        同特征但不同训练过程；森林的“概率”是 100 棵树的投票比例，不是校准概率。
 \end{itemize}
 
 \subsection{可改进之处}
 （1）用重复分层交叉验证代替单次划分，给出准确率的区间而不是一个点；
-（2）对森林做概率校准（如等渗回归），让图~\ref{fig:forest-prob} 的色阶可以当作置信度读；
+（2）对森林做概率校准（如等渗回归），让图~\ref{fig:probs}(b) 的色阶可以当作置信度读；
 （3）把 Task 2/3 的二元模型也做留出划分，让 97\% 变成可比较的验证值；
-（4）把 $q=0.5$ 的等值面与概率探针直接叠在同一张三维图里（讲义第 26 页的另一种扩展），
-用一张图同时给出“边界在哪”和“离边界多远”。
+（4）把 $q=0.5$ 的等值面与概率探针叠在同一张三维图里，用一张图同时给出“边界在哪”与“离边界多远”。
 
 \section{Contributions（本人贡献）}
-题目提供且\textbf{未改动}：\texttt{main.py}（数据、划分、缩放器、两个分类器、二元模型、
-探针网格、建图与保存）、\texttt{requirements.txt}、\texttt{data/} 下的两个数据文件、
-\texttt{task-sources/} 下的讲义。
+题目提供且\textbf{未改动}：\texttt{main.py}、\texttt{requirements.txt}、
+\texttt{data/} 下的两个数据文件与 \texttt{task-sources/} 下的讲义。
 
-本人完成：（1）\texttt{tasks.py} 中四个必需绘图函数与共享的可视化约定（配色、轴线、图例、
-类别分界线、错区黑圈、固定 0--1 色条、由系数解出的三维平面）；
-（2）扩展的实现——\texttt{draw\_frame} 钩子与 \texttt{extension.py}，
-产出图~\ref{fig:replay}、图~\ref{fig:learning} 与 101 帧动画，并附带与历史文件的一致性校验；
-（3）本报告、仓库 \texttt{README.md} 与目录整理。
-
-代码地址：\texttt{https://github.com/ZhiliHe/Project2}。
+本人完成：（1）\texttt{tasks.py} 中的四个必需绘图函数与全图统一的可视化约定（配色、轴线、
+图例、分界线、错区黑圈、0--1 色条、由系数解出的三维平面）；（2）扩展——\texttt{draw\_frame}
+钩子与 \texttt{extension.py}，产出图~\ref{fig:replay}、图~\ref{fig:learning} 与 101 帧动画；
+（3）本报告与仓库 \texttt{README.md}。代码地址：\texttt{https://github.com/ZhiliHe/Project2}。
 
 \newpage
 

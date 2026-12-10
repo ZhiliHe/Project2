@@ -92,3 +92,21 @@ project2-visualization-student/
 
 二元模型：`s = −0.607x₂ + 2.795x₃ + 2.437x₄ − 15.980`，在 100 朵非 setosa 花上 97/100 分类正确（训练值）。
 保存状态回放：state 300 的训练/验证准确率 97.1 % / 91.1 %，与 `learning_history.csv` 逐行一致（最大误差 0.00）。
+
+## 8. 实验报告
+
+`report/main.tex` 基于深圳大学实验报告模板（SZU Experiment Report Template，XeLaTeX），
+正文按评分项组织：任务与方法 / 可复现性 / 结果与证据 / 分析与反思，并单列本人贡献。
+
+编译方式（任选其一）：
+
+1. **Overleaf**：把 `report/` 整个目录（`main.tex` + `figs/`）打包上传，编译器选 **XeLaTeX**，编译得到 `main.pdf`。
+2. **本机**：安装 TeX Live / MiKTeX 后执行
+   ```bash
+   cd report
+   xelatex main.tex && xelatex main.tex
+   ```
+
+字体：模板默认用 `Noto Serif CJK SC`；若本机没有该字体，`main.tex` 会自动回退到 TeX Live 自带的
+`FandolSong`，因此两种环境都能编译。
+
