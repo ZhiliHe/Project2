@@ -6,7 +6,8 @@
 ![Task 1](outputs/logistic_regions.png)
 
 > 题目原文（英文）见 [`docs/assignment-brief.md`](docs/assignment-brief.md)；
-> 实验报告见 [`report/main.pdf`](report/main.pdf)（LaTeX 源文件 [`report/main.tex`](report/main.tex)）。
+> 实验报告为 [`report/main.tex`](report/main.tex)（SZU 实验报告模板，XeLaTeX）；编译后得到 `main.pdf`，方式见第 8 节。
+> 正文的强调一律不加粗，只用文字表述，避免中文字体被伪加粗。
 > 仓库地址：<https://github.com/ZhiliHe/Project2>（已对助教与老师开放）。
 
 ---
@@ -39,7 +40,6 @@ project2-visualization-student/
 ├── outputs/                    # 运行结果，见第 4 节
 └── report/
     ├── main.tex                # 实验报告（深圳大学实验报告模板，XeLaTeX）
-    ├── main.pdf                # 编译产物
     └── figs/                   # 报告中引用的 8 张图（来自 outputs/）
 ```
 
@@ -98,6 +98,7 @@ project2-visualization-student/
 `report/main.tex` 基于深圳大学实验报告模板（SZU Experiment Report Template，XeLaTeX），
 正文按评分项组织：任务与方法 / 可复现性 / 结果与证据 / 分析与反思，并单列本人贡献。
 
+`main.pdf` 由 `main.tex` 编译生成，仓库只保留源码与图片，以免仓库里的 PDF 与最新源码不一致。
 编译方式（任选其一）：
 
 1. **Overleaf**：把 `report/` 整个目录（`main.tex` + `figs/`）打包上传，编译器选 **XeLaTeX**，编译得到 `main.pdf`。
