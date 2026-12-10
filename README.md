@@ -98,7 +98,7 @@ project2-visualization-student/
 `report/main.tex` 基于深圳大学实验报告模板（SZU Experiment Report Template，XeLaTeX），
 正文按评分项组织：任务与方法 / 可复现性 / 结果与证据 / 分析与反思，并单列本人贡献。
 
-`main.pdf` 由 `main.tex` 编译生成，仓库只保留源码与图片，以免仓库里的 PDF 与最新源码不一致。
+`report/main.pdf` 是同一份 `main.tex` 在 Overleaf 上用 XeLaTeX 编译的产物（9 页：封面 + 正文 7 页 + 批阅页），与源码同步。
 编译方式（任选其一）：
 
 1. **Overleaf**：把 `report/` 整个目录（`main.tex` + `figs/`）打包上传，编译器选 **XeLaTeX**，编译得到 `main.pdf`。
